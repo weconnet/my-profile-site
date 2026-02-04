@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>weconnect - 소상공인을 위한 AI 자동화 파트너</title>
+
+  <!-- Google Fonts: Oxanium, Merriweather, Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Merriweather:wght@400;700&family=Oxanium:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =====================================================
+       디자인 토큰 (Design Tokens)
+       ===================================================== */
+    :root {
+      --background: oklch(0.9885 0.0057 84.5659);
+      --foreground: oklch(0.3660 0.0251 49.6085);
+      --card: oklch(0.9686 0.0091 78.2818);
+      --card-foreground: oklch(0.3660 0.0251 49.6085);
+      --primary: oklch(0.5553 0.1455 48.9975);
+      --primary-foreground: oklch(1.0000 0 0);
+      --secondary: oklch(0.8276 0.0752 74.4400);
+      --secondary-foreground: oklch(0.4444 0.0096 73.6390);
+      --muted: oklch(0.9363 0.0218 83.2637);
+      --muted-foreground: oklch(0.5534 0.0116 58.0708);
+      --accent: oklch(0.9000 0.0500 74.9889);
+      --accent-foreground: oklch(0.4444 0.0096 73.6390);
+      --border: oklch(0.8866 0.0404 89.6994);
+      --ring: oklch(0.5553 0.1455 48.9975);
+      --font-sans: 'Oxanium', sans-serif;
+      --font-mono: 'Fira Code', monospace;
+      --radius: 0.75rem;
+      --shadow-sm: 0px 2px 3px 0px hsl(28 18% 25% / 0.18), 0px 1px 2px -1px hsl(28 18% 25% / 0.18);
+      --shadow-lg: 0px 2px 3px 0px hsl(28 18% 25% / 0.18), 0px 4px 6px -1px hsl(28 18% 25% / 0.18);
+    }
+
+    .dark {
+      --background: oklch(0.2161 0.0061 56.0434);
+      --foreground: oklch(0.9699 0.0013 106.4238);
+      --card: oklch(0.2685 0.0063 34.2976);
+      --card-foreground: oklch(0.9699 0.0013 106.4238);
+      --primary: oklch(0.7049 0.1867 47.6044);
+      --primary-foreground: oklch(1.0000 0 0);
+      --secondary: oklch(0.4444 0.0096 73.6390);
+      --secondary-foreground: oklch(0.9232 0.0026 48.7171);
+      --muted: oklch(0.2330 0.0073 67.4563);
+      --muted-foreground: oklch(0.7161 0.0091 56.2590);
+      --accent: oklch(0.3598 0.0497 229.3202);
+      --accent-foreground: oklch(0.9232 0.0026 48.7171);
+      --border: oklch(0.3741 0.0087 67.5582);
+      --ring: oklch(0.7049 0.1867 47.6044);
+      --shadow-sm: 0px 2px 3px 0px hsl(0 0% 5% / 0.18), 0px 1px 2px -1px hsl(0 0% 5% / 0.18);
+      --shadow-lg: 0px 2px 3px 0px hsl(0 0% 5% / 0.18), 0px 4px 6px -1px hsl(0 0% 5% / 0.18);
+    }
+
+    /* =====================================================
+       기본 스타일
+       ===================================================== */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--background);
+      color: var(--foreground);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* =====================================================
+       컴포넌트: 버튼
+       ===================================================== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.625rem 1.25rem; border-radius: var(--radius); font-weight: 600;
+      font-size: 0.9rem; transition: all 0.15s ease; cursor: pointer;
+      border: none; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); }
+    .btn-primary:hover { filter: brightness(0.92); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--foreground); }
+    .btn-outline:hover { background: var(--muted); }
+    .btn-ghost { background: transparent; color: var(--foreground); }
+    .btn-ghost:hover { background: var(--muted); }
+
+    /* =====================================================
+       컴포넌트: 카드, 배지, 인풋
+       ===================================================== */
+    .card {
+      background: var(--card); color: var(--card-foreground);
+      border: 1px solid var(--border); border-radius: 1rem;
+      padding: 1.5rem; box-shadow: var(--shadow-sm);
+    }
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 0.25rem 0.75rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--muted);
+      color: var(--muted-foreground); font-size: 0.8rem; font-weight: 500;
+    }
+    .input {
+      width: 100%; padding: 0.7rem 1rem; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--background);
+      color: var(--foreground); font-family: var(--font-sans);
+      font-size: 0.95rem; outline: none; transition: all 0.15s ease;
+    }
+    .input:focus {
+      box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 35%, transparent);
+      border-color: var(--ring);
+    }
+    textarea.input { resize: vertical; min-height: 120px; }
+
+    /* =====================================================
+       네비게이션
+       ===================================================== */
+    .nav-link {
+      color: var(--muted-foreground); font-weight: 500;
+      padding: 0.5rem 0.75rem; border-radius: 0.5rem; transition: all 0.15s ease;
+    }
+    .nav-link:hover { color: var(--foreground); background: var(--muted); }
+    .nav-link.active { color: var(--primary); background: color-mix(in oklch, var(--primary) 10%, transparent); }
+
+    /* =====================================================
+       레이아웃
+       ===================================================== */
+    section { padding: 5rem 1.5rem; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .section-title { font-size: 2rem; font-weight: 700; margin-bottom: 1rem; }
+    .section-subtitle { color: var(--muted-foreground); font-size: 1.1rem; margin-bottom: 3rem; }
+
+    /* =====================================================
+       토스트
+       ===================================================== */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1rem 1.5rem;
+      box-shadow: var(--shadow-lg); transform: translateY(150%);
+      opacity: 0; transition: all 0.3s ease; z-index: 1000;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* =====================================================
+       모달
+       ===================================================== */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px); display: flex;
+      align-items: center; justify-content: center; z-index: 999;
+      opacity: 0; visibility: hidden; transition: all 0.2s ease;
+    }
+    .modal-overlay.show { opacity: 1; visibility: visible; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 1rem; padding: 2rem; max-width: 480px; width: 90%;
+      box-shadow: var(--shadow-lg); transform: scale(0.95); transition: transform 0.2s ease;
+    }
+    .modal-overlay.show .modal { transform: scale(1); }
+
+    /* =====================================================
+       모바일 메뉴
+       ===================================================== */
+    .mobile-menu {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 1rem; display: none; flex-direction: column; gap: 0.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .mobile-menu.show { display: flex; }
+
+    /* =====================================================
+       유틸리티
+       ===================================================== */
+    .text-gradient {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    /* =====================================================
+       히어로 섹션 스타일
+       ===================================================== */
+    .hero-tagline {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+      margin-bottom: 1.5rem;
+    }
+    .hero-title {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title-gradient {
+      background: linear-gradient(135deg, #f5a623 0%, #e87d7d 50%, #c678dd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-style: italic;
+      font-weight: 500;
+    }
+    .hero-description {
+      color: var(--muted-foreground);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      max-width: 480px;
+      margin-bottom: 2.5rem;
+    }
+    .hero-btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.875rem 1.5rem;
+      border: none;
+      border-radius: 0.5rem;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .hero-btn-outline:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 4px 15px color-mix(in oklch, var(--primary) 40%, transparent);
+    }
+    .hero-divider {
+      width: 100%;
+      max-width: 400px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border) 0%, transparent 100%);
+      margin: 3rem 0 1.5rem;
+    }
+    .hero-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--muted-foreground);
+      font-size: 0.9rem;
+    }
+    .hero-image-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 500px;
+    }
+    .hero-graphic {
+      width: 550px;
+      height: 550px;
+      object-fit: contain;
+    }
+    @media (max-width: 1024px) {
+      .hero-graphic {
+        width: 450px;
+        height: 450px;
+      }
+    }
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2rem;
+      }
+      .hero-image-container {
+        min-height: auto;
+      }
+      .hero-graphic {
+        width: 300px;
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- =====================================================
+       HEADER
+       ===================================================== -->
+  <header style="position: sticky; top: 0; z-index: 100; background: color-mix(in oklch, var(--background) 80%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);">
+    <div class="container" style="display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem;">
+      <a href="#" style="font-size: 1.5rem; font-weight: 700; color: var(--primary); text-decoration: none;">WECONNECT</a>
+
+      <!-- 데스크탑 네비게이션 -->
+      <nav id="desktop-nav" style="display: none; align-items: center; gap: 0.5rem;">
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#contact" class="nav-link">Contact</a>
+        <a href="#stack" class="nav-link">Stack</a>
+        <a href="#blog" class="nav-link">Blog</a>
+        <button id="theme-toggle" class="btn-ghost" style="margin-left: 0.5rem; padding: 0.5rem; border-radius: 0.5rem; border: none; cursor: pointer;" aria-label="테마 변경">
+          <svg id="sun-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
+          <svg id="moon-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display: none;"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg>
+        </button>
+      </nav>
+
+      <!-- 햄버거 버튼 -->
+      <button id="hamburger" style="display: flex; flex-direction: column; gap: 5px; padding: 0.5rem; background: none; border: none; cursor: pointer;">
+        <span style="display: block; width: 24px; height: 2px; background: var(--foreground);"></span>
+        <span style="display: block; width: 24px; height: 2px; background: var(--foreground);"></span>
+        <span style="display: block; width: 24px; height: 2px; background: var(--foreground);"></span>
+      </button>
+
+      <!-- 모바일 메뉴 -->
+      <div id="mobile-menu" class="mobile-menu">
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#contact" class="nav-link">Contact</a>
+        <a href="#stack" class="nav-link">Stack</a>
+        <a href="#blog" class="nav-link">Blog</a>
+        <button id="theme-toggle-mobile" class="btn-ghost" style="justify-content: flex-start; border: none; cursor: pointer; padding: 0.5rem 0.75rem;">
+          <span id="theme-text-mobile">다크 모드</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================
+       HERO
+       ===================================================== -->
+  <section id="hero" style="padding-top: 5rem; padding-bottom: 5rem; min-height: 90vh; display: flex; align-items: center; overflow: hidden;">
+    <div class="container" id="hero-container" style="display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: center;">
+      <div>
+        <p class="hero-tagline">AI Automation Partner</p>
+        <h1 class="hero-title">
+          <span class="hero-title-gradient">소상공인의 반복 업무를</span><br>
+          <span class="hero-title-gradient">AI로 자동화</span>합니다
+        </h1>
+        <p class="hero-description">
+          리뷰 답글, 블로그/SEO, 매장 소개 문구까지.<br>
+          바로 써먹을 수 있는 자동화 워크플로우를 설계하고,<br>
+          작은 팀도 실행 가능한 MVP를 빠르게 구현합니다.
+        </p>
+        <a href="#projects" class="hero-btn-outline">
+          프로젝트 보기
+        </a>
+
+        <div class="hero-divider"></div>
+        <div class="hero-stats">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+          <span>소상공인 맞춤 자동화 솔루션 제공</span>
+        </div>
+      </div>
+
+      <!-- 히어로 이미지 -->
+      <div id="hero-card" class="hero-image-container" style="display: none; justify-self: end;">
+        <img src="assets/hero-graphic.svg" alt="AI Automation Graphic" class="hero-graphic">
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       PROJECTS
+       ===================================================== -->
+  <section id="projects" style="background: var(--muted);">
+    <div class="container">
+      <h2 class="section-title">Projects</h2>
+      <p class="section-subtitle">소상공인을 위해 만든 자동화 솔루션들입니다.</p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+        <!-- 프로젝트 1 -->
+        <div class="card" style="display: flex; flex-direction: column;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+            <div style="width: 44px; height: 44px; background: var(--primary); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+              <svg width="22" height="22" fill="none" stroke="var(--primary-foreground)" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path></svg>
+            </div>
+            <h3 style="font-size: 1.1rem; font-weight: 600;">Review Reply Automation</h3>
+          </div>
+          <p style="color: var(--muted-foreground); font-size: 0.9rem; margin-bottom: 1rem;">매번 고민되는 리뷰 답글, 이제 AI가 상황별로 자동 생성합니다.</p>
+          <ul style="color: var(--muted-foreground); font-size: 0.85rem; margin-bottom: 1rem; padding-left: 1.25rem; flex: 1;">
+            <li style="margin-bottom: 0.4rem;">리뷰 감정 분석 (긍정/부정/중립)</li>
+            <li style="margin-bottom: 0.4rem;">상황별 답글 템플릿 자동 매칭</li>
+            <li style="margin-bottom: 0.4rem;">감사/불만 대응/재방문 유도 자동화</li>
+          </ul>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem;">
+            <span class="badge">GPT-4</span><span class="badge">Make</span><span class="badge">Google Sheets</span>
+          </div>
+          <button class="btn btn-outline demo-btn" data-project="Review Reply Automation" data-desc="매번 고민되는 리뷰 답글, 이제 AI가 상황별로 자동 생성합니다.">데모 보기</button>
+        </div>
+
+        <!-- 프로젝트 2 -->
+        <div class="card" style="display: flex; flex-direction: column;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+            <div style="width: 44px; height: 44px; background: var(--primary); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+              <svg width="22" height="22" fill="none" stroke="var(--primary-foreground)" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            </div>
+            <h3 style="font-size: 1.1rem; font-weight: 600;">AI SEO Blog Dashboard</h3>
+          </div>
+          <p style="color: var(--muted-foreground); font-size: 0.9rem; margin-bottom: 1rem;">키워드 하나로 SEO 최적화된 블로그 글 구조와 초안을 자동 생성합니다.</p>
+          <ul style="color: var(--muted-foreground); font-size: 0.85rem; margin-bottom: 1rem; padding-left: 1.25rem; flex: 1;">
+            <li style="margin-bottom: 0.4rem;">키워드 기반 글 구조/제목 자동 생성</li>
+            <li style="margin-bottom: 0.4rem;">SEO 최적화 초안 작성</li>
+            <li style="margin-bottom: 0.4rem;">CTA 문구 자동 추천</li>
+          </ul>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem;">
+            <span class="badge">LLM API</span><span class="badge">Next.js</span><span class="badge">Supabase</span>
+          </div>
+          <button class="btn btn-outline demo-btn" data-project="AI SEO Blog Dashboard" data-desc="키워드 하나로 SEO 최적화된 블로그 글 구조와 초안을 자동 생성합니다.">데모 보기</button>
+        </div>
+
+        <!-- 프로젝트 3 -->
+        <div class="card" style="display: flex; flex-direction: column;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+            <div style="width: 44px; height: 44px; background: var(--primary); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+              <svg width="22" height="22" fill="none" stroke="var(--primary-foreground)" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            </div>
+            <h3 style="font-size: 1.1rem; font-weight: 600;">Store Copy Generator</h3>
+          </div>
+          <p style="color: var(--muted-foreground); font-size: 0.9rem; margin-bottom: 1rem;">네이버 플레이스, 배달앱, 전단지 등 채널별 맞춤 카피를 자동 생성합니다.</p>
+          <ul style="color: var(--muted-foreground); font-size: 0.85rem; margin-bottom: 1rem; padding-left: 1.25rem; flex: 1;">
+            <li style="margin-bottom: 0.4rem;">채널별 톤앤매너 자동 적용</li>
+            <li style="margin-bottom: 0.4rem;">매장 소개/메뉴 설명 생성</li>
+            <li style="margin-bottom: 0.4rem;">멀티채널 콘텐츠 일괄 생성</li>
+          </ul>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem;">
+            <span class="badge">Prompt Template</span><span class="badge">n8n</span><span class="badge">React</span>
+          </div>
+          <button class="btn btn-outline demo-btn" data-project="Store Copy Generator" data-desc="네이버 플레이스, 배달앱, 전단지 등 채널별 맞춤 카피를 자동 생성합니다.">데모 보기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       ABOUT
+       ===================================================== -->
+  <section id="about">
+    <div class="container">
+      <h2 class="section-title">About</h2>
+      <p class="section-subtitle" style="max-width: 700px;">
+        목표는 단순합니다. 사장님이 시간과 감정 소모를 줄이고,<br><strong>운영과 매출에 집중</strong>할 수 있게 만드는 것입니다.
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+        <!-- 카드 1 -->
+        <div class="card">
+          <div style="width: 48px; height: 48px; background: color-mix(in oklch, var(--primary) 15%, transparent); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+            <svg width="24" height="24" fill="none" stroke="var(--primary)" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+          </div>
+          <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;">반복 업무 자동화</h3>
+          <p style="color: var(--muted-foreground); font-size: 0.9rem;">리뷰 답글, 블로그 작성, 매장 소개 문구 등 매일 반복되는 업무를 AI로 자동화합니다.</p>
+        </div>
+        <!-- 카드 2 -->
+        <div class="card">
+          <div style="width: 48px; height: 48px; background: color-mix(in oklch, var(--primary) 15%, transparent); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+            <svg width="24" height="24" fill="none" stroke="var(--primary)" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          </div>
+          <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;">빠른 MVP 구현</h3>
+          <p style="color: var(--muted-foreground); font-size: 0.9rem;">"바로 써먹을 수 있는" 워크플로우를 설계하고, 작은 팀도 실행 가능한 형태로 빠르게 구현합니다.</p>
+        </div>
+        <!-- 카드 3 -->
+        <div class="card">
+          <div style="width: 48px; height: 48px; background: color-mix(in oklch, var(--primary) 15%, transparent); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+            <svg width="24" height="24" fill="none" stroke="var(--primary)" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          </div>
+          <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;">실용적 접근</h3>
+          <p style="color: var(--muted-foreground); font-size: 0.9rem;">복잡한 기술보다 실제로 작동하는 솔루션. 매출과 운영에 바로 도움이 되는 결과물을 제공합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       CONTACT
+       [수정 안내] href 값을 실제 링크로 교체하세요
+       ===================================================== -->
+  <section id="contact" style="background: var(--muted);">
+    <div class="container" style="max-width: 600px;">
+      <h2 class="section-title" style="text-align: center;">Contact</h2>
+      <p class="section-subtitle" style="text-align: center;">프로젝트 문의나 협업 제안을 환영합니다.</p>
+
+      <form id="contact-form" class="card">
+        <div style="margin-bottom: 1.25rem;">
+          <label for="name" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 0.5rem;">이름</label>
+          <input type="text" id="name" name="name" class="input" placeholder="홍길동" required>
+        </div>
+        <div style="margin-bottom: 1.25rem;">
+          <label for="email" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 0.5rem;">이메일</label>
+          <input type="email" id="email" name="email" class="input" placeholder="example@email.com" required>
+        </div>
+        <div style="margin-bottom: 1.5rem;">
+          <label for="message" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 0.5rem;">메시지</label>
+          <textarea id="message" name="message" class="input" placeholder="문의 내용을 입력해주세요." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          메시지 보내기
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </button>
+      </form>
+
+      <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 2rem; flex-wrap: wrap;">
+        <a href="mailto:weconnect@yourmail.com" class="btn btn-ghost" style="gap: 0.5rem;">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          이메일
+        </a>
+        <a href="https://github.com/yourname" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="gap: 0.5rem;">
+          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+          GitHub
+        </a>
+        <a href="#" class="btn btn-ghost" style="gap: 0.5rem;">
+          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          Instagram
+        </a>
+        <a href="#" class="btn btn-ghost" style="gap: 0.5rem;">
+          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 3.185-9 7.115 0 2.557 1.707 4.8 4.27 6.054-.188.702-.682 2.545-.78 2.94-.123.495.182.488.382.355.157-.104 2.502-1.7 3.52-2.39.52.078 1.058.12 1.608.12 4.97 0 9-3.186 9-7.115C21 6.185 16.97 3 12 3z"/></svg>
+          카카오채널
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       TECH STACK
+       ===================================================== -->
+  <section id="stack">
+    <div class="container">
+      <h2 class="section-title">Tech Stack</h2>
+      <p class="section-subtitle">프로젝트에 활용하는 기술들입니다.</p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+        <div>
+          <h3 style="font-size: 0.85rem; font-weight: 600; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">Frontend</h3>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <span class="badge">Next.js</span><span class="badge">React</span><span class="badge">TypeScript</span><span class="badge">Tailwind CSS</span><span class="badge">HTML/CSS/JS</span>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size: 0.85rem; font-weight: 600; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">Backend / DB</h3>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <span class="badge">Supabase</span><span class="badge">Google Sheets</span><span class="badge">REST API</span>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size: 0.85rem; font-weight: 600; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">Automation</h3>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <span class="badge">Make</span><span class="badge">Zapier</span><span class="badge">n8n</span>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size: 0.85rem; font-weight: 600; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">AI</h3>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <span class="badge">LLM API</span><span class="badge">Prompt Engineering</span><span class="badge">RAG</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       FOOTER
+       ===================================================== -->
+  <footer style="background: var(--card); border-top: 1px solid var(--border); padding: 2rem 1.5rem;">
+    <div class="container" style="text-align: center;">
+      <p style="color: var(--muted-foreground); font-size: 0.9rem;">&copy; 2025 <strong>weconnect</strong>. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- 토스트 -->
+  <div id="toast" class="toast">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <svg width="20" height="20" fill="none" stroke="var(--primary)" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+      <span id="toast-message">메시지가 전송되었습니다.</span>
+    </div>
+  </div>
+
+  <!-- 모달 -->
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 id="modal-title" style="font-size: 1.25rem; font-weight: 600;">프로젝트명</h3>
+        <button id="modal-close" class="btn-ghost" style="padding: 0.5rem; border-radius: 0.5rem; border: none; cursor: pointer;">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <p id="modal-desc" style="color: var(--muted-foreground); margin-bottom: 1.5rem;">프로젝트 설명</p>
+      <div style="background: var(--muted); border-radius: 0.75rem; padding: 1.5rem; text-align: center;">
+        <svg width="48" height="48" fill="none" stroke="var(--muted-foreground)" stroke-width="1.5" viewBox="0 0 24 24" style="margin: 0 auto 1rem;"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+        <p style="color: var(--muted-foreground); font-size: 0.95rem;">이 데모는 준비 중입니다.</p>
+        <p style="color: var(--muted-foreground); font-size: 0.85rem; margin-top: 0.5rem;">문의를 남겨주시면 자세히 안내드리겠습니다.</p>
+      </div>
+      <button id="modal-contact" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;">문의하기</button>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       JavaScript
+       ===================================================== -->
+  <script>
+    // DOM 요소
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const desktopNav = document.getElementById('desktop-nav');
+    const heroCard = document.getElementById('hero-card');
+    const heroContainer = document.getElementById('hero-container');
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeToggleMobile = document.getElementById('theme-toggle-mobile');
+    const sunIcon = document.getElementById('sun-icon');
+    const moonIcon = document.getElementById('moon-icon');
+    const themeTextMobile = document.getElementById('theme-text-mobile');
+    const contactForm = document.getElementById('contact-form');
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toast-message');
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    const modalClose = document.getElementById('modal-close');
+    const modalContact = document.getElementById('modal-contact');
+    const demoBtns = document.querySelectorAll('.demo-btn');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('section[id]');
+
+    // 반응형 처리
+    function handleResize() {
+      if (window.innerWidth >= 768) {
+        desktopNav.style.display = 'flex';
+        hamburger.style.display = 'none';
+        mobileMenu.classList.remove('show');
+        heroCard.style.display = 'flex';
+        heroContainer.style.gridTemplateColumns = '1fr 1.2fr';
+      } else {
+        desktopNav.style.display = 'none';
+        hamburger.style.display = 'flex';
+        heroCard.style.display = 'none';
+        heroContainer.style.gridTemplateColumns = '1fr';
+      }
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // 햄버거 메뉴 토글
+    hamburger.addEventListener('click', () => mobileMenu.classList.toggle('show'));
+    mobileMenu.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.remove('show'));
+    });
+
+    // 다크 모드 토글
+    function setTheme(isDark) {
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        sunIcon.style.display = 'none';
+        moonIcon.style.display = 'block';
+        themeTextMobile.textContent = '라이트 모드';
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        sunIcon.style.display = 'block';
+        moonIcon.style.display = 'none';
+        themeTextMobile.textContent = '다크 모드';
+        localStorage.setItem('theme', 'light');
+      }
+    }
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      setTheme(true);
+    }
+    themeToggle.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+    themeToggleMobile.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+
+    // 스크롤 시 active 메뉴 표시
+    function updateActiveNav() {
+      const scrollY = window.scrollY + 100;
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.offsetHeight;
+        const sectionId = section.getAttribute('id');
+        if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+          navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === `#${sectionId}`) link.classList.add('active');
+          });
+        }
+      });
+    }
+    window.addEventListener('scroll', updateActiveNav);
+    updateActiveNav();
+
+    // Contact 폼 제출
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      toastMessage.textContent = '메시지가 전송되었습니다. (데모)';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+      contactForm.reset();
+    });
+
+    // 모달 열기/닫기
+    function openModal(title, desc) {
+      modalTitle.textContent = title;
+      modalDesc.textContent = desc;
+      modalOverlay.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      modalOverlay.classList.remove('show');
+      document.body.style.overflow = '';
+    }
+    demoBtns.forEach(btn => {
+      btn.addEventListener('click', () => openModal(btn.dataset.project, btn.dataset.desc));
+    });
+    modalClose.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modalOverlay.classList.contains('show')) closeModal(); });
+    modalContact.addEventListener('click', () => {
+      closeModal();
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>

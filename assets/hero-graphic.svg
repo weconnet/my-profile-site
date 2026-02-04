@@ -1,0 +1,52 @@
+<svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 오렌지-핑크 그라디언트 -->
+    <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f5a623;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#e87d7d;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ff6b35;stop-opacity:1" />
+    </linearGradient>
+    <!-- 핑크-퍼플 그라디언트 -->
+    <linearGradient id="gradient2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#c678dd;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#e87d7d;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f8b4d9;stop-opacity:1" />
+    </linearGradient>
+    <!-- 블루-퍼플 그라디언트 -->
+    <linearGradient id="gradient3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#a855f7;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#6366f1;stop-opacity:1" />
+    </linearGradient>
+    <!-- 그림자 필터 -->
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="10" stdDeviation="20" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- 배경 원형 글로우 -->
+  <circle cx="250" cy="250" r="180" fill="url(#gradient2)" opacity="0.1" filter="url(#glow)"/>
+
+  <!-- 메인 토러스 형태 (오렌지) -->
+  <ellipse cx="280" cy="200" rx="140" ry="50" fill="none" stroke="url(#gradient1)" stroke-width="60" filter="url(#shadow)" transform="rotate(-20, 280, 200)"/>
+
+  <!-- 두번째 토러스 (핑크-퍼플) -->
+  <ellipse cx="220" cy="320" rx="120" ry="45" fill="none" stroke="url(#gradient2)" stroke-width="55" filter="url(#shadow)" transform="rotate(25, 220, 320)"/>
+
+  <!-- 세번째 작은 형태 (퍼플) -->
+  <ellipse cx="320" cy="380" rx="60" ry="25" fill="none" stroke="url(#gradient3)" stroke-width="35" filter="url(#shadow)" transform="rotate(-10, 320, 380)"/>
+
+  <!-- 하이라이트 점 -->
+  <circle cx="380" cy="180" r="8" fill="#fff" opacity="0.9"/>
+  <circle cx="140" cy="300" r="5" fill="#fff" opacity="0.6"/>
+
+  <!-- 추가 장식 요소 -->
+  <circle cx="350" cy="280" r="4" fill="#f5a623" opacity="0.8"/>
+  <circle cx="180" cy="220" r="3" fill="#c678dd" opacity="0.7"/>
+</svg>
